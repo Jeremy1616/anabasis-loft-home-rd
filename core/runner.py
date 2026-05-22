@@ -9,11 +9,32 @@ el resultado formateado para que n8n lo consuma directamente.
 """
 
 from typing import List, Dict, Any
+from langchain_core.messages import BaseMessage, HumanMessage, AIMessage
 
 from core.state import GraphState
 from core.graph import APP_GRAPH
 from core.utils.config_loader import load_agency_config
 from core.utils.security import safe_error_response
+
+
+def _dicts_to_messages(history: List[Dict[str, str]]) -> List[BaseMessage]:
+    """Convierte el historial de n8n (dicts) a BaseMessage para el grafo."""
+    result = []
+    for msg in history or []:
+        if msg.get("role") == "user":
+            result.append(HumanMessage(content=msg.get("content", "")))
+        else:
+            result.append(AIMessage(content=msg.get("content", "")))
+    return result
+
+
+def _messages_to_dicts(messages: List[BaseMessage]) -> List[Dict[str, str]]:
+    """Convierte BaseMessage de vuelta a dicts para que n8n los consuma."""
+    result = []
+    for msg in messages or []:
+        role = "user" if isinstance(msg, HumanMessage) else "assistant"
+        result.append({"role": role, "content": msg.content})
+    return result
 
 
 def run_graph(
@@ -59,11 +80,13 @@ def run_graph(
     agency_config = load_agency_config(agency_id)
 
     # ── Construir el state inicial ────────────────────────────────────────────
+    # n8n envía el historial como List[Dict]; lo convertimos a BaseMessage
+    # para que sea compatible con el add_messages del GraphState.
     initial_state = GraphState(
         current_message=current_message,
         lead_phone=lead_phone,
         lead_id=lead_id,
-        messages=history or [],
+        messages=_dicts_to_messages(history),
         agency_config=agency_config,
         detected_language="es",   # default; el Agente 1 lo actualiza
         lead_data=lead_data or {},  # datos previos (sticky) o vacío; Agent1 los completa
@@ -106,7 +129,7 @@ def run_graph(
             "classification": "pendiente",
             "lead_data": lead_data,
             "qualification": {},
-            "updated_history": messages,
+            "updated_history": _messages_to_dicts(messages),
             "tokens_used": result.get("tokens_used", 0),
         }
 
@@ -123,6 +146,6 @@ def run_graph(
         "classification": qual.get("classification", "frio"),
         "lead_data": lead_data,
         "qualification": qual,
-        "updated_history": messages,
+        "updated_history": _messages_to_dicts(messages),
         "tokens_used": result.get("tokens_used", 0),
     }

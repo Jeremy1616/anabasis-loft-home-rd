@@ -8,7 +8,9 @@ Sin el spread, LangGraph pierde campos del state y el sistema crashea
 silenciosamente (a veces solo en producción con conversaciones largas).
 """
 
-from typing import TypedDict, List, Dict, Any, Optional
+from typing import TypedDict, List, Dict, Any, Optional, Annotated
+from langchain_core.messages import BaseMessage
+from langgraph.graph.message import add_messages
 
 
 class GraphState(TypedDict):
@@ -29,8 +31,10 @@ class GraphState(TypedDict):
     lead_id: Optional[str]        # ID del lead en Airtable; None si es nuevo
 
     # ── Historial de conversación ─────────────────────────────────────────────
-    # Formato: [{"role": "user"|"assistant", "content": "...", "timestamp": "..."}]
-    messages: List[Dict[str, str]]
+    # Usa add_messages para que LangGraph Studio habilite el modo Chat.
+    # add_messages acumula (append) en lugar de reemplazar — los nodos solo
+    # retornan los NUEVOS mensajes del turno; LangGraph los agrega al historial.
+    messages: Annotated[List[BaseMessage], add_messages]
 
     # ── Configuración de la agencia ───────────────────────────────────────────
     agency_config: Dict[str, Any]  # cargada desde config/agencies/{agency_id}.json

@@ -6,18 +6,19 @@ en los prompts de los agentes. Trunca a los últimos N turnos para
 controlar el consumo de tokens.
 """
 
-from typing import List, Dict
+from typing import List
+from langchain_core.messages import BaseMessage, HumanMessage
 
 
 def format_history_for_prompt(
-    messages: List[Dict[str, str]],
+    messages: List[BaseMessage],
     max_turns: int = 10,
 ) -> str:
     """
-    Convierte la lista de mensajes en texto legible para el prompt.
+    Convierte la lista de BaseMessage en texto legible para el prompt.
 
     Args:
-        messages: lista de dicts {"role": "user"|"assistant", "content": "..."}
+        messages: lista de HumanMessage / AIMessage de LangChain
         max_turns: máximo de turnos a incluir (cada turno = 1 user + 1 assistant)
 
     Returns:
@@ -34,9 +35,7 @@ def format_history_for_prompt(
 
     lines = []
     for msg in recent:
-        # El lead es "user"; cualquier otro rol se muestra como "Asistente"
-        role = "Lead" if msg.get("role") == "user" else "Asistente"
-        content = msg.get("content", "")
-        lines.append(f"{role}: {content}")
+        role = "Lead" if isinstance(msg, HumanMessage) else "Asistente"
+        lines.append(f"{role}: {msg.content}")
 
     return "\n".join(lines)

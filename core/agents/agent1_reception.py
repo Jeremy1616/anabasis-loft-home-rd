@@ -17,7 +17,7 @@ Lo que NO hace: calificar, decidir acciones, generar scores ni notificar. Eso es
 
 import json
 from langchain_openai import ChatOpenAI
-from langchain_core.messages import SystemMessage, HumanMessage
+from langchain_core.messages import SystemMessage, HumanMessage, AIMessage
 
 from core.state import GraphState
 from core.utils.history_formatter import format_history_for_prompt
@@ -163,15 +163,17 @@ def agent1_node(state: GraphState) -> GraphState:
     tokens = response.response_metadata.get("token_usage", {}).get("total_tokens", 0)
 
     # ── Actualizar historial con el turno actual ──────────────────────────────
-    updated_messages = state["messages"] + [
-        {"role": "user", "content": state["current_message"]},
-        {"role": "assistant", "content": agent1_reply},
+    # Con add_messages, retornamos solo los mensajes NUEVOS de este turno.
+    # LangGraph los acumula automáticamente sobre el historial existente.
+    new_messages = [
+        HumanMessage(content=state["current_message"]),
+        AIMessage(content=agent1_reply),
     ]
 
     # ── CRÍTICO: retornar con spread para no perder campos del state ──────────
     return {
         **state,
-        "messages": updated_messages,
+        "messages": new_messages,
         "detected_language": detected_lang,
         "lead_data": updated_lead_data,
         "tokens_used": state["tokens_used"] + tokens,
