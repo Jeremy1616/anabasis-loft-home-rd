@@ -28,12 +28,17 @@ def _dicts_to_messages(history: List[Dict[str, str]]) -> List[BaseMessage]:
     return result
 
 
-def _messages_to_dicts(messages: List[BaseMessage]) -> List[Dict[str, str]]:
-    """Convierte BaseMessage de vuelta a dicts para que n8n los consuma."""
+def _messages_to_dicts(messages) -> List[Dict[str, str]]:
+    """Convierte BaseMessage de vuelta a dicts para que n8n los consuma.
+    Acepta también dicts legacy (vienen de stubs de tests) para no crashear.
+    """
     result = []
     for msg in messages or []:
-        role = "user" if isinstance(msg, HumanMessage) else "assistant"
-        result.append({"role": role, "content": msg.content})
+        if isinstance(msg, dict):
+            result.append({"role": msg.get("role", "assistant"), "content": msg.get("content", "")})
+        else:
+            role = "user" if isinstance(msg, HumanMessage) else "assistant"
+            result.append({"role": role, "content": msg.content})
     return result
 
 
@@ -116,8 +121,14 @@ def run_graph(
     # anti-loop puede mandar a calificar aun con datos incompletos.)
     if not final:
         last_reply = ""
-        if messages and messages[-1].get("role") == "assistant":
-            last_reply = messages[-1].get("content", "")
+        if messages:
+            last = messages[-1]
+            # Soporta BaseMessage (producción) y dict (stubs de tests)
+            if isinstance(last, dict):
+                if last.get("role") == "assistant":
+                    last_reply = last.get("content", "")
+            elif isinstance(last, AIMessage):
+                last_reply = last.content
 
         return {
             "success": True,
