@@ -1,0 +1,7 @@
+{
+  "dependencies": ["."],
+  "graphs": {
+    "anabasis": "./core/graph.py:APP_GRAPH"
+  },
+  "env": ".env"
+}

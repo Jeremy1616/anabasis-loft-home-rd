@@ -1,0 +1,37 @@
+# ─── Secretos — NUNCA commitear ──────────────────────────────────────────────
+.env
+.env.*
+!.env.example
+
+# ─── Entorno virtual ──────────────────────────────────────────────────────────
+.venv/
+venv/
+env/
+
+# ─── Python ───────────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ─── Modal ────────────────────────────────────────────────────────────────────
+.modal.toml
+
+# ─── MCP config (tiene API keys hardcodeadas) ─────────────────────────────────
+.mcp.json
+
+# ─── LangGraph cache local ────────────────────────────────────────────────────
+.langgraph_api/
+
+# ─── Archivos temporales con credenciales ─────────────────────────────────────
+api_prueba_openai.txt
+
+# ─── Editor / OS ──────────────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db

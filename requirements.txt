@@ -1,0 +1,27 @@
+# requirements.txt — Dependencias del sistema Anabasis
+#
+# Instalar con:  pip install -r requirements.txt
+#
+# Compatibilidad verificada (2026-05-21):
+#   - Python 3.14.2
+#   - LangChain/LangGraph v1.x (el código se adaptó a esta major)
+#   - Modal 1.x (el endpoint usa @modal.asgi_app(), no el viejo @modal.fastapi_app())
+#
+# Nota: el motor LangGraph (core/) necesita langgraph + langchain-openai.
+# El endpoint (api/modal_endpoint.py) necesita modal + fastapi (solo para deploy).
+
+# ── Motor LangGraph ───────────────────────────────────────────────────────────
+langgraph>=1.2,<2
+langchain-openai>=1.2,<2
+langchain-core>=1.4,<2
+
+# ── Endpoint serverless (solo deploy) ─────────────────────────────────────────
+modal>=1.4,<2
+fastapi>=0.136
+
+# ── Utilidades ────────────────────────────────────────────────────────────────
+python-dotenv>=1.2          # carga del .env en desarrollo
+aiohttp>=3.13               # llamadas HTTP async (integraciones)
+
+# ── Observabilidad (se activa con variables de entorno LANGCHAIN_*) ───────────
+langsmith>=0.8

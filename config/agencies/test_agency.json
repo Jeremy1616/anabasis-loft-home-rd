@@ -1,0 +1,26 @@
+{
+  "agency_id": "test_agency",
+  "agency_name": "Inmobiliaria Demo SA",
+  "country": "Dominican Republic",
+  "language_primary": "es",
+
+  "asesor_whatsapp": "+18095550000",
+  "asesor_name": "Carlos Demo",
+  "assistant_name": "Sofía",
+
+  "catalog": {
+    "property_types": ["apartamento", "villa", "local comercial", "terreno"],
+    "zones": ["Piantini", "Naco", "Bella Vista", "La Esperilla"],
+    "price_range_min_usd": 60000,
+    "price_range_max_usd": 350000
+  },
+
+  "greeting_style": "profesional pero cercano",
+  "business_hours": "lunes a sábado 9am-6pm",
+
+  "notificaciones": {
+    "enviar_a_alterestate": false,
+    "enviar_resumen_whatsapp": false,
+    "asesor_notificacion_whatsapp": null
+  }
+}
