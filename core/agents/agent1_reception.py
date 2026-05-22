@@ -23,6 +23,43 @@ from core.state import GraphState
 from core.utils.history_formatter import format_history_for_prompt
 from core.utils.prompt_loader import load_prompt
 from core.utils.extractors import parse_json_output
+from core.utils.config_loader import load_agency_config
+
+
+def _init_defaults_for_studio(state: GraphState) -> GraphState:
+    """
+    Rellena campos faltantes con defaults para Studio Chat mode.
+
+    En producción runner.py ya envía todo completo — esta función es un
+    no-op en ese caso (todos los .get() encuentran sus valores).
+    En Studio Chat, solo llega "messages"; el resto se inicializa aquí
+    con test_agency y valores neutros para poder probar sin contexto.
+
+    TODO producción: este bloque no afecta producción, pero si se quiere
+    eliminarlo, revertir GraphState a total=True en state.py y asegurarse
+    de que runner.py siempre llene todos los campos.
+    """
+    if state.get("agency_config"):
+        return state  # producción: ya viene completo, no tocar nada
+
+    # Studio Chat: derivar current_message del último HumanMessage
+    human_msgs = [m for m in state["messages"] if isinstance(m, HumanMessage)]
+    current_msg = human_msgs[-1].content if human_msgs else ""
+
+    return {
+        **state,
+        "current_message": state.get("current_message") or current_msg,
+        "lead_phone": state.get("lead_phone") or "+18090000000",
+        "lead_id": state.get("lead_id"),
+        "agency_config": load_agency_config("test_agency"),
+        "detected_language": state.get("detected_language") or "es",
+        "lead_data": state.get("lead_data") or {},
+        "qualification": state.get("qualification") or {},
+        "final_response": state.get("final_response") or {},
+        "conversation_turn": state.get("conversation_turn") or max(0, len(human_msgs) - 1),
+        "tokens_used": state.get("tokens_used") or 0,
+        "error": state.get("error"),
+    }
 
 
 # Los 4 campos que definen data_complete
@@ -103,6 +140,7 @@ def agent1_node(state: GraphState) -> GraphState:
 
     Una sola llamada al LLM devuelve {"lead_data": {...}, "reply": "..."}.
     """
+    state = _init_defaults_for_studio(state)
     config = state["agency_config"]
     catalog = config["catalog"]
 
